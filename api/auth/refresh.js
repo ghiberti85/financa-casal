@@ -32,6 +32,11 @@ export default async function handler(req, res) {
       body: JSON.stringify({ refresh_token: refreshToken }),
     });
 
+    if (response.status >= 500) {
+      console.error(`Auth upstream error on refresh (HTTP ${response.status})`);
+      return res.status(502).json({ error: `Serviço de autenticação indisponível (HTTP ${response.status}). Tente novamente em alguns minutos.` });
+    }
+
     if (!response.ok) {
       res.setHeader("Set-Cookie", clearCookie);
       return res.status(401).json({ error: "Sessão expirada" });

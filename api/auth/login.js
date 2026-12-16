@@ -43,7 +43,13 @@ export default async function handler(req, res) {
       body: JSON.stringify({ email, password }),
     });
 
-    const data = await response.json();
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { data = null; }
+    if (!data) {
+      console.error(`Auth upstream returned non-JSON (HTTP ${response.status})`);
+      return res.status(502).json({ error: `Serviço de autenticação indisponível (HTTP ${response.status}). Tente novamente em alguns minutos.` });
+    }
 
     if (!response.ok || data.error) {
       return res.status(response.status || 400).json({
